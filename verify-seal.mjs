@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { createPublicKey, verify } from 'node:crypto';
+const html = readFileSync(process.argv[2], 'utf8');
+const grab = (re) => { const m = html.match(re); if (!m) { console.log('FAIL: missing ' + re); process.exit(1); } return m[1]; };
+const founder = grab(/const ABOUT_FOUNDER='([^']*)';/);
+const credit = grab(/const ABOUT_CREDIT='([^']*)';/).replace(/\\u00a9/g, '\u00a9');
+const key = grab(/"sealKey":"([A-Za-z0-9+\/=]+)"/);
+const sig = grab(/"sealSig":"([A-Za-z0-9+\/=]+)"/);
+const spki = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(key, 'base64')]);
+const pub = createPublicKey({ key: spki, format: 'der', type: 'spki' });
+const ok = verify(null, Buffer.from(founder + '\n' + credit, 'utf8'), pub, Buffer.from(sig, 'base64'));
+console.log(ok ? 'SEAL OK' : 'SEAL INVALID');
+process.exit(ok ? 0 : 1);
