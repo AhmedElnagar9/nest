@@ -748,7 +748,7 @@ function forgotPage() {
     e.preventDefault();
     if (e.submitter) e.submitter.disabled = true;
     try {
-      await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + '/'), 'POST', {
+      await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), 'POST', {
         email: $('#recovery-email').value
       });
       $('#recovery-status').textContent = t('resetSent');
